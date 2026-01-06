@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+    <h2>Complete Your Payment</h2>
+    <p>Amount to pay: ₹1.00</p>
+    <button id="rzp-button" class="button" style="padding:12px 32px; font-size:1.1em; margin-top:20px;">Pay Now</button>
+</div>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+    var options = {
+        "key": "{{ razorpay_key_id }}",
+        "amount": "{{ amount }}",
+        "currency": "INR",
+        "name": "EduPath Search Results",
+        "description": "Search Results Access",
+        "order_id": "{{ razorpay_order_id }}",
+        "handler": function(response) {
+            window.location.href = `/search_payment/success?payment_id=${response.razorpay_payment_id}&order_id=${response.razorpay_order_id}&signature=${response.razorpay_signature}`;
+        },
+        "theme": {
+            "color": "#3399cc"
+        }
+    };
+    var rzp = new Razorpay(options);
+    document.getElementById('rzp-button').onclick = function(e) {
+        rzp.open();
+        e.preventDefault();
+    }
+</script>
+{% endblock %}

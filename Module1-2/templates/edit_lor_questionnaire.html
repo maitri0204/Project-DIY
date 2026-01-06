@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Edit LOR Questionnaire</h2>
+<form method="POST">
+    <label for="title">Questionnaire Title:</label>
+    <input type="text" name="title" id="title" required style="width:100%; margin-bottom:10px;" value="{{ questionnaire.title }}">
+    <label for="questions">Questions (one per line):</label>
+    <textarea name="questions" id="questions" rows="8" required style="width:100%; margin-bottom:10px;">{{ questions_raw }}</textarea>
+    <label for="note">Note (optional):</label>
+    <textarea name="note" id="note" rows="4" style="width:100%; margin-bottom:10px;">{{ questionnaire.note }}</textarea>
+    <button type="submit" class="button">Update Questionnaire</button>
+</form>
+<a href="{{ url_for('lor_ask_me') }}">Back to lor Questionnaire</a>
+{% endblock %}

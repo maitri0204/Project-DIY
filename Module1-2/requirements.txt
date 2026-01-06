@@ -1,0 +1,14 @@
+flask
+flask_sqlalchemy
+flask_login
+werkzeug
+python-dotenv
+flask_mail
+flask_migrate
+gunicorn
+google-generativeai
+weasyprint
+openpyxl
+python-docx
+razorpay
+reportlab

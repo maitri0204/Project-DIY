@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Pay for lor Submission</h2>
+<p>Amount to pay: ₹1.00</p>
+
+<div style="background: #fff3cd; color: #856404; border: 1px solid #ffeeba; border-radius: 6px; padding: 14px 18px; margin-bottom: 18px; font-size: 1.08em;">
+    <strong>Note:</strong> Without making payment, do not logout or close this page. Your lor submission will remain incomplete until payment is successful.
+</div>
+
+<button id="pay-btn" class="button" style="padding:12px 32px; font-size:1.1em; margin-top:20px;">Pay Now</button>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+var options = {
+    "key": "{{ razorpay_key_id }}",
+    "amount": "{{ amount }}", // in paise
+    "currency": "INR",
+    "order_id": "{{ razorpay_order_id }}",
+    "name": "Do it yourself",
+    "description": "LOR Submission Payment",
+    "theme": {
+        "color": "#1976d2"
+    },
+    "handler": function (response){
+        var url = "{{ url_for('lor_payment_success') }}" +
+                  "?payment_id=" + encodeURIComponent(response.razorpay_payment_id) +
+                  "&order_id=" + encodeURIComponent(response.razorpay_order_id) +
+                  "&signature=" + encodeURIComponent(response.razorpay_signature);
+        window.location.href = url;
+    },
+    "modal": {
+        "ondismiss": function(){
+            alert("Payment was not completed.");
+        }
+    }
+};
+
+document.getElementById('pay-btn').onclick = function(e){
+    var rzp = new Razorpay(options);
+    rzp.open();
+    e.preventDefault();
+}
+</script>
+{% endblock %}

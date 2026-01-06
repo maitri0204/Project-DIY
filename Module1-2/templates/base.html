@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>University Search Platform</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav class="main-navbar">
+    <div class="navbar-content">
+      <a href="/" class="navbar-logo" style="display: flex; align-items: center; text-decoration: none;">
+        <img src="{{ url_for('static', filename='Logo.jpeg') }}" alt="Kareer Studio Logo" 
+             style="height: 48px; margin-right:16px; vertical-align: middle;">
+        <span style="font-weight: bold; color: #18447e; font-size: 1.4em;"></span>
+      </a>      
+      <ul class="navbar-links">
+        {% if session.get('user_id') %}
+          <li><a href="{{ url_for('dashboard') }}">Welcome</a></li>
+          <li><a href="{{ url_for('search') }}">Search</a></li>
+          <li class="navbar-dropdown">
+            <a href="#" class="navbar-link">Templates &#9662;</a>
+            <ul class="dropdown-menu">
+              <li class="dropdown-submenu">
+                <a href="#" class="dropdown-link">SOP &#9656;</a>
+                <ul class="dropdown-menu">
+                  <li><a href="{{ url_for('sop_templates') }}">SOP Templates</a></li>
+                  <li><a href="{{ url_for('sop_guidelines') }}">SOP Guidelines</a></li>
+                  <li><a href="{{ url_for('sop_ask_me') }}">Ask me to write a SOP</a></li>
+                </ul>
+              </li>
+              <li class="dropdown-submenu">
+                <a href="#" class="dropdown-link">LOR &#9656;</a>
+                <ul class="dropdown-menu">
+                  <li><a href="{{ url_for('lor_templates') }}">LOR Templates</a></li>
+                  <li><a href="{{ url_for('lor_ask_me') }}">Ask me to write a LOR</a></li>
+                </ul>
+              </li>
+              <li><a href="{{ url_for('resume_templates') }}">Resume Templates</a></li>
+            </ul>
+          </li>
+        {% endif %}
+      </ul>            
+      <div class="navbar-actions">
+        {% if session.get('role') == 'admin' %}
+          <li><a href="{{ url_for('admin_dashboard') }}" class="navbar-btn" style="margin-left:10px;">Admin Panel</a></li>
+          {% endif %}
+        {% if session.get('user_id') %}
+          <a href="{{ url_for('logout') }}" class="navbar-btn">Logout</a>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="navbar-btn">Login</a>
+          <!-- <a href="{{ url_for('register') }}" class="navbar-btn" style="margin-left:10px;">Register</a> -->
+        {% endif %}
+      </div>
+    </div>
+  </nav>          
+  <div class="container">
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <ul class="flashes">
+          {% for message in messages %}
+            <li>{{ message }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </div>  
+</body>
+</html>

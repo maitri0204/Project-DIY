@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="dashboard">
+    <div class="card">
+        <div style="margin-bottom: 20px;">
+            <a href="{{ url_for('admin_add_counselor') }}" class="button" style="background:#27ae60;">Add Counselor</a>
+            <a href="{{ url_for('admin_add_admin') }}" class="button" style="background:#1976d2; margin-left:10px;">Add Admin</a>
+        </div>
+        <h3>All Registered Users</h3>
+        <table style="width:100%; border-collapse: collapse; margin-top: 20px;">
+            <tr style="background: #f5f5f5;">
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>City</th>
+                <th>Institute</th>
+                <th>Actions</th>
+            </tr>
+            {% for user in users %}
+            <tr style="background: {{ loop.index0 % 2 == 0 and '#fafafa' or '#fff' }}; text-align: center;">
+                <td>{{ user.name }}</td>
+                <td>{{ user.email }}</td>
+                <td>{{ user.role }}</td>
+                <td>{{ user.city or '' }}</td>
+                <td>{{ user.institute or '' }}</td>
+                <td>
+                    <a href="{{ url_for('admin_user_searches', user_id=user.user_id) }}" class="button" style="background:#1976d2;">View Searches</a>
+                    {% if user.role != 'admin' %}
+                    <form method="POST" action="{{ url_for('admin_delete_user', user_id=user.user_id) }}" style="display:inline;">
+                        <button type="submit" class="button" style="background:#c62828;">Delete</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+    <a href="{{ url_for('admin_dashboard') }}" class="button" style="margin-top:20px;">Back to Admin Dashboard</a>
+</div>
+{% endblock %}

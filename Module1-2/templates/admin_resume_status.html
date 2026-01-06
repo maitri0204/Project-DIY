@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="dashboard">
+    <div class="card">
+        <h2>User Resume Status</h2>
+        <table style="width:100%; border-collapse: collapse; margin-top: 20px; text-align: center;">
+            <thead>
+                <tr style="background: #f5f5f5;">
+                    <th>User</th>
+                    <th>Email</th>
+                    <th>Resume Template</th>
+                    <th>Status</th>
+                    <th>Last Saved</th>
+                    <th>Delete</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for entry in resumes %}
+                <tr style="background: {{ loop.index0 % 2 == 0 and '#fafafa' or '#fff' }}; text-align:center;">
+                    <td>{{ entry.user.name }}</td>
+                    <td>{{ entry.user.email }}</td>
+                    <td>{{ entry.template.name }}</td>
+                    <td>
+                        {% if entry.data %}
+                            <span style="color:green;">Filled</span>
+                        {% else %}
+                            <span style="color:orange;">Not Started</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if entry.last_saved %}
+                            {{ entry.last_saved.strftime('%Y-%m-%d %H:%M') }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </td>
+                    <td>
+                        <form method="POST" action="{{ url_for('admin_delete_user_resume', resume_id=entry.id) }}" style="display:inline;">
+                            <button type="submit" onclick="return confirm('Delete this resume record?');" style="color:white; background:#c62828; border:none; padding:5px 10px; border-radius:4px;">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>               
+        </table>
+    </div>
+    <a href="{{ url_for('admin_dashboard') }}" class="button" style="margin-top:20px;">Back to Admin Dashboard</a>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="dashboard">
+    <h2>Admin Dashboard</h2>
+    <div class="card" style="margin-bottom: 24px;">
+        <a href="{{ url_for('admin_user_search_list') }}" class="button" style="margin-right: 20px;">User Search Results</a>
+        <a href="{{ url_for('admin_user_sop_status') }}" class="button" style="margin-right: 20px;">User SOP Status</a>
+        <a href="{{ url_for('admin_user_lor_status') }}" class="button" style="margin-right: 20px;">User LOR Status</a>
+        <a href="{{ url_for('admin_resume_status') }}" class="button">User Resume Status</a>
+    </div>    
+</div>
+{% endblock %}

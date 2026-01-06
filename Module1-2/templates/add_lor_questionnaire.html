@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Add LOR Questionnaire</h2>
+<form method="POST">
+    <label for="title">Questionnaire Title:</label>
+    <input type="text" name="title" id="title" required style="width:100%; margin-bottom:10px;">
+    <label for="questions">Questions (one per line):</label>
+    <textarea name="questions" id="questions" rows="8" required style="width:100%; margin-bottom:10px;"></textarea>
+    <label for="note">Note (optional):</label>
+    <textarea name="note" id="note" rows="4" style="width:100%; margin-bottom:10px;"></textarea>
+    <button type="submit" class="button">Add Questionnaire</button>
+</form>
+{% endblock %}

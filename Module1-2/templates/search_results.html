@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="margin: 0 auto;">
+    <div style="margin-top: 30px; margin-bottom: 30px;">
+        <a href="{{ url_for('dashboard') }}" class="btn btn-primary" style="margin-right:10px;">&larr; Back to Dashboard</a>
+        <a href="{{ url_for('search') }}" class="btn btn-primary" style="margin-right:10px;">New Search</a>
+        <a href="{{ url_for('logout') }}" class="btn btn-primary">Logout</a>
+    </div>
+    <div style="background: #fff; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); padding: 32px 28px 24px 28px; margin-bottom: 32px;">
+        <h2 style="font-weight: bold; margin-bottom: 18px;">Search Results</h2>
+        <div style="display: flex; flex-wrap: wrap; gap: 18px 32px; margin-bottom: 18px;">
+            <div>
+                <span style="font-weight: 600; color: #555;">Country:</span>
+                <span class="badge" style="background: #e3f2fd; color: #1976d2; padding: 5px 12px; border-radius: 5px;">{{ country|upper }}</span>
+            </div>
+            <div>
+                <span style="font-weight: 600; color: #555;">Program Type:</span>
+                <span class="badge" style="background: #f3e5f5; color: #8e24aa; padding: 5px 12px; border-radius: 5px;">{{ program_type }}</span>
+            </div>
+            <div>
+                <span style="font-weight: 600; color: #555;">Program Name:</span>
+                <span class="badge" style="background: #e8f5e9; color: #388e3c; padding: 5px 12px; border-radius: 5px;">{{ program_name|title }}</span>
+            </div>
+        </div>
+        {% if universities and universities|length > 0 %}
+            <div style="overflow-x:auto;">
+                <table style="width:100%; border-collapse: collapse; margin-top: 20px;">
+                    <tr style="background: #f5f5f5;">
+                        <th style="padding: 10px; border-bottom: 2px solid #e0e0e0;">University Name</th>
+                        <th style="padding: 10px; border-bottom: 2px solid #e0e0e0;">Program Name</th>
+                        <th style="padding: 10px; border-bottom: 2px solid #e0e0e0;">Duration</th>
+                        <th style="padding: 10px; border-bottom: 2px solid #e0e0e0;">Tuition Fees</th>
+                        <th style="padding: 10px; border-bottom: 2px solid #e0e0e0;">Application Fees</th>
+                        <th style="padding: 10px; border-bottom: 2px solid #e0e0e0;">Eligibility</th>
+                        <th style="padding: 10px; border-bottom: 2px solid #e0e0e0;">Link</th>
+                    </tr>
+                    {% for uni in universities %}
+                    <tr style="background: {{ loop.index0 % 2 == 0 and '#fafafa' or '#fff' }};">
+                        <td style="padding: 10px;">{{ uni.university_name }}</td>
+                        <td style="padding: 10px;">{{ uni.program_name }}</td>
+                        <td style="padding: 10px;">{{ uni.duration }}</td>
+                        <td style="padding: 10px;">{{ uni.tuition_fees }}</td>
+                        <td style="padding: 10px;">{{ uni.application_fees }}</td>
+                        <td style="padding: 10px;">
+                            {% if uni.eligibility %}
+                                <span style="display:block;">IELTS: {{ uni.eligibility.ielts_score }}</span>
+                                <span style="display:block;">TOEFL: {{ uni.eligibility.toefl_score }}</span>
+                                <span style="display:block;">SAT: {{ uni.eligibility.sat_score }}</span>
+                                <span style="display:block;">GRE: {{ uni.eligibility.gre_score }}</span>
+                                <span style="display:block;">CGPA: {{ uni.eligibility.cgpa }}</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 10px;">
+                            {% if uni.curriculum_link %}
+                                <a href="{{ uni.curriculum_link }}" target="_blank" class="btn btn-sm btn-success">Website</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </table>
+            </div>
+        {% else %}
+            <div style="margin-top: 30px;">
+                <p style="font-size: 1.2em; color: #c62828;">No results found. Try a different search.</p>
+            </div>
+        {% endif %}
+
+        <!-- PAYMENT & DOWNLOAD LOGIC -->
+        <div style="margin-top:32px;">
+            {% if session['role'] in ['admin', 'counselor'] or search_paid %}
+                <form method="POST" action="{{ url_for('continue_search') }}" style="display:inline;">
+                    <input type="hidden" name="country" value="{{ country }}">
+                    <input type="hidden" name="program_type" value="{{ program_type }}">
+                    <input type="hidden" name="program_name" value="{{ program_name }}">
+                    <input type="hidden" name="prev_results" value='{{ universities|tojson }}'>
+                    <button type="submit" class="button" style="background:#3498db; font-size: 16px;">Continue</button>
+                </form>
+                <form method="POST" action="{{ url_for('download_search') }}" style="display:inline;">
+                    <input type="hidden" name="country" value="{{ country }}">
+                    <input type="hidden" name="program_type" value="{{ program_type }}">
+                    <input type="hidden" name="program_name" value="{{ program_name }}">
+                    <input type="hidden" name="prev_results" value='{{ universities|tojson }}'>
+                    <button type="submit" class="button" style="background:#27ae60;">Download PDF</button>
+                </form>
+            {% else %}
+                <div style="color:#c0392b; margin-top:10px; background:#fff3cd; border-radius:5px; padding: 11px 14px; font-size:1rem;">
+                    Please complete payment to enable download and continue.
+                </div>
+                <form method="POST" action="{{ url_for('initiate_search_payment') }}" style="display:inline;">
+                    <input type="hidden" name="search_id" value="{{ current_search.id }}">
+                    <button type="submit" class="button" style="background:#e67e22; margin-top:12px;">Pay &amp; Continue</button>
+                </form>
+                <button class="button" style="background:#95a5a6; cursor:not-allowed; margin-top:12px;" disabled>
+                    Download PDF (Payment Required)
+                </button>
+            {% endif %}
+            {% if session['role'] in ['admin', 'counselor'] %}
+            <form method="POST" action="{{ url_for('download_search_excel') }}" style="display:inline;">
+                <input type="hidden" name="country" value="{{ country }}">
+                <input type="hidden" name="program_type" value="{{ program_type }}">
+                <input type="hidden" name="program_name" value="{{ program_name }}">
+                <input type="hidden" name="prev_results" value='{{ universities|tojson }}'>
+                <button type="submit" class="button" style="background:#27ae60; margin-left:10px;">Download Excel</button>
+            </form>
+            {% endif %}
+        </div>        
+    </div>
+</div>
+{% endblock %}

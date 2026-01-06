@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+    <h2>Payment Successful!</h2>
+    <div class="actions" style="margin-bottom: 20px;">
+        <a href="{{ url_for('download_search_receipt', payment_id=payment.id) }}" class="btn btn-sm btn-success" style="margin-right: 10px;">
+            Download Receipt
+        </a>
+    </div>
+    <br><br>
+    <div>
+        <a href="{{ url_for('my_search_detail', search_id=payment.search_id) }}" class="btn btn-sm btn-success" style="margin-right: 10px;">
+            Back to Search Results
+        </a>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-sm btn-success">
+            Back to Dashboard
+        </a>
+    </div>
+</div>
+{% endblock %}

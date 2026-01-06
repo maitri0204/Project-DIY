@@ -1,0 +1,528 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+/* Main container styling to match previous design */
+.questionnaire-container {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 0;
+    color: white;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+.questionnaire-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 0;
+    padding: 2.5rem;
+    width: 100%;
+    min-height: 100vh;
+    margin: 0;
+    box-shadow: none;
+    color: #333;
+    box-sizing: border-box;
+}
+
+.questionnaire-title {
+    color: #667eea;
+    font-size: 2.5rem;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 2rem;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* Note styling */
+.note-banner {
+    background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+    color: #856404;
+    border: 1px solid #ffeeba;
+    border-radius: 12px;
+    padding: 18px 24px;
+    margin-bottom: 24px;
+    font-size: 1.08em;
+    box-shadow: 0 4px 12px rgba(255, 238, 186, 0.3);
+}
+
+/* Autosave status */
+#autosave-status {
+    color: #667eea;
+    margin-bottom: 12px;
+    font-weight: 500;
+    text-align: center;
+    font-size: 0.95em;
+}
+
+/* Question container */
+.question-container {
+    margin-bottom: 2rem;
+    position: relative;
+    background: rgba(102, 126, 234, 0.05);
+    border-radius: 15px;
+    padding: 1.5rem;
+    border: 1px solid rgba(102, 126, 234, 0.1);
+    transition: all 0.3s ease;
+    overflow: visible;
+    z-index: 1;
+}
+
+.question-container:hover {
+    background: rgba(102, 126, 234, 0.08);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.15);
+    z-index: 2;
+}
+
+.question-label {
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: #333;
+    margin-bottom: 1rem;
+    line-height: 1.5;
+}
+
+/* Dropdown styling */
+.dropdown {
+    position: relative;
+    display: inline-block;
+    float: right;
+    margin-top: -5px;
+}
+
+.dropdown-btn {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border: none;
+    padding: 8px 16px;
+    border-radius: 25px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: white;
+    font-weight: 500;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    transition: all 0.3s ease;
+}
+
+.dropdown-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+}
+
+.dropdown-content {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: 100%;
+    background: white;
+    min-width: 200px;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
+    border-radius: 12px;
+    z-index: 1000;
+    border: 1px solid rgba(102, 126, 234, 0.1);
+    overflow: hidden;
+    margin-top: 5px;
+}
+
+.dropdown-content button {
+    background: none;
+    border: none;
+    width: 100%;
+    padding: 14px 18px;
+    text-align: left;
+    cursor: pointer;
+    font-size: 15px;
+    color: #333;
+    transition: all 0.2s ease;
+}
+
+.dropdown-content button:hover {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+}
+
+.dropdown:hover .dropdown-content {
+    display: block;
+}
+
+/* Textarea styling */
+.question-textarea {
+    width: 100%;
+    margin-top: 12px;
+    padding: 15px;
+    border: 2px solid rgba(102, 126, 234, 0.2);
+    border-radius: 12px;
+    background: white;
+    font-size: 15px;
+    font-family: inherit;
+    resize: vertical;
+    min-height: 100px;
+    transition: all 0.3s ease;
+}
+
+.question-textarea:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    transform: translateY(-1px);
+}
+
+.question-textarea:readonly {
+    background: #f8f9fa;
+    color: #6c757d;
+    cursor: not-allowed;
+}
+
+/* AI Edit Box */
+.ai-edit-box {
+    display: none;
+    margin-top: 12px;
+    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+    border-radius: 12px;
+    padding: 18px;
+    border: 1px solid rgba(102, 126, 234, 0.2);
+}
+
+.ai-suggestion-label {
+    font-weight: 600;
+    color: #667eea;
+    margin-bottom: 12px;
+}
+
+.ai-suggestion-content {
+    background: white;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 15px;
+    border: 1px solid #e0e0e0;
+    line-height: 1.5;
+}
+
+/* Button styling */
+.btn-primary {
+    background: linear-gradient(135deg, #28a745, #20c997);
+    border: none;
+    color: white;
+    padding: 12px 30px;
+    border-radius: 25px;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+}
+
+.btn-accept {
+    background: linear-gradient(135deg, #28a745, #20c997);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 18px;
+    margin-right: 10px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.btn-decline {
+    background: linear-gradient(135deg, #dc3545, #c82333);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 18px;
+    margin-right: 10px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.btn-retry {
+    background: linear-gradient(135deg, #ffc107, #fd7e14);
+    color: #212529;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 18px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.btn-accept:hover, .btn-decline:hover, .btn-retry:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.btn-warning {
+    background: linear-gradient(135deg, #ffc107, #fd7e14);
+    border: none;
+    color: #212529;
+    padding: 12px 24px;
+    border-radius: 25px;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(255, 193, 7, 0.3);
+}
+
+.btn-warning:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255, 193, 7, 0.4);
+}
+
+/* Form controls */
+.form-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(102, 126, 234, 0.1);
+}
+
+.form-controls-end {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(102, 126, 234, 0.1);
+}
+
+/* Status messages */
+.status-locked {
+    color: #28a745;
+    font-weight: 500;
+    font-size: 1.1rem;
+    text-align: center;
+    margin: 1.5rem 0;
+}
+
+.status-payment {
+    color: #dc3545;
+    font-weight: 500;
+    margin-top: 12px;
+    text-align: center;
+}
+
+/* Loading state */
+.ai-loading {
+    color: #667eea;
+    font-style: italic;
+    animation: pulse 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+    from { opacity: 0.6; }
+    to { opacity: 1; }
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .questionnaire-card {
+        padding: 1.5rem;
+        margin: 0;
+        box-sizing: border-box;
+    }
+    
+    .questionnaire-title {
+        font-size: 2rem;
+    }
+    
+    .question-container {
+        padding: 1rem;
+    }
+    
+    .dropdown {
+        float: none;
+        margin: 10px 0;
+    }
+    
+    .form-controls {
+        flex-direction: column;
+        gap: 15px;
+    }
+}
+
+/* Reset any default margins/padding that might cause uneven spacing */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+}
+</style>
+
+<div class="questionnaire-container">
+    <div class="questionnaire-card">
+        <h2 class="questionnaire-title">{{ questionnaire.title }}</h2>
+
+        {% if questionnaire.note %}
+            <div class="note-banner">
+                <strong>Note:</strong> {{ questionnaire.note }}
+            </div>
+        {% endif %}
+
+        <!-- Autosave status indicator -->
+        <div id="autosave-status"></div>
+
+        <form method="POST" id="sop-form">
+            <input type="hidden" name="questionnaire_id" value="{{ questionnaire.id }}">
+            {% for q in questions %}
+                <div class="question-container">
+                    <label class="question-label">{{ loop.index }}. {{ q }}</label>
+                    <div class="dropdown">
+                        <button type="button" class="dropdown-btn">
+                            <span style="font-size:20px;">&#10024;</span>
+                            <span style="font-size:14px;">&#9660;</span>
+                        </button>
+                        <div class="dropdown-content">
+                            <button type="button" onclick="aiOptionSelected('improve', {{ loop.index0 }})">Improve writing</button>
+                            <button type="button" onclick="aiOptionSelected('grammar', {{ loop.index0 }})">Fix spelling & grammar</button>
+                            <button type="button" onclick="aiOptionSelected('summarize', {{ loop.index0 }})">Summarize</button>
+                            <button type="button" onclick="aiOptionSelected('expand', {{ loop.index0 }})">Expand</button>
+                        </div>
+                    </div>
+                    <textarea name="answer_{{ loop.index0 }}" id="answer_{{ loop.index0 }}" rows="4" class="question-textarea" {% if is_locked %}readonly{% endif %}>{{ responses[q] if responses and q in responses else "" }}</textarea>
+                    <div id="ai-edit-box-{{ loop.index0 }}" class="ai-edit-box"></div>
+                </div>
+            {% endfor %}
+
+            {% if not is_locked %}
+                <div class="form-controls">
+                    <button type="submit" name="action" value="save_exit" class="btn-primary">Save &amp; Exit</button>
+                    <a href="{{ url_for('sop_ask_me') }}" class="btn-primary">Back to SOP Questionnaire</a>
+                </div>
+            {% else %}
+                <p class="status-locked">This SOP is locked and cannot be edited further.</p>
+                {% if not payment_completed and is_locked %}
+                    <div style="text-align: center; margin: 2rem 0;">
+                        <a href="{{ url_for('sop_payment', response_id=user_response_id) }}" class="btn-warning">Make Payment</a>
+                        <p class="status-payment">Payment is required to complete your submission.</p>
+                    </div>
+                {% endif %}
+                <div class="form-controls-end">
+                    <a href="{{ url_for('sop_ask_me') }}" class="btn-primary">Back to SOP Questionnaire</a>
+                </div>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+<script>
+let autosaveTimeout;
+const AUTOSAVE_INTERVAL = 1000;
+const localKey = 'sop_autosave_{{ questionnaire.id }}_{{ session["user_id"] }}';
+
+window.addEventListener('DOMContentLoaded', function() {
+    const saved = JSON.parse(localStorage.getItem(localKey) || '{}');
+    for (const [name, value] of Object.entries(saved)) {
+        const el = document.querySelector(`[name="${name}"]`);
+        if (el) el.value = value;
+    }
+});
+
+function autosave() {
+    clearTimeout(autosaveTimeout);
+    autosaveTimeout = setTimeout(function() {
+        const form = document.getElementById('sop-form');
+        const data = {};
+        form.querySelectorAll('textarea, input[type="text"], input[type="hidden"]').forEach(el => {
+            data[el.name] = el.value;
+        });
+        localStorage.setItem(localKey, JSON.stringify(data));
+        const formData = new FormData(form);
+        fetch('{{ url_for("sop_autosave_endpoint") }}', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('autosave-status').innerText = "Draft saved";
+            setTimeout(() => {
+                document.getElementById('autosave-status').innerText = "";
+            }, 1000);
+        });
+    }, AUTOSAVE_INTERVAL);
+}
+
+document.querySelectorAll('textarea, input[type="text"], input[type="hidden"]').forEach(el => {
+    el.addEventListener('input', autosave);
+});
+
+// AI Edit Dropdown Logic
+function showAIEditBox(index, content, originalText, editType) {
+    const box = document.getElementById('ai-edit-box-' + index);
+    box.innerHTML = `
+        <div class="ai-suggestion-label">AI Suggestion:</div>
+        <div class="ai-suggestion-content">${content}</div>
+        <button type="button" onclick="acceptAISuggestion(${index}, \`${content.replace(/`/g, '\\`')}\`)" class="btn-accept">Accept</button>
+        <button type="button" onclick="declineAISuggestion(${index})" class="btn-decline">Decline</button>
+        <button type="button" onclick="tryAgainAIEdit(${index}, \`${originalText.replace(/`/g, '\\`')}\`, '${editType}')" class="btn-retry">Try Again</button>
+    `;
+    box.style.display = 'block';
+}
+function acceptAISuggestion(index, suggestion) {
+    document.getElementById('answer_' + index).value = suggestion;
+    document.getElementById('ai-edit-box-' + index).style.display = 'none';
+    autosave(); // Save the accepted suggestion
+}
+function declineAISuggestion(index) {
+    document.getElementById('ai-edit-box-' + index).style.display = 'none';
+}
+function tryAgainAIEdit(index, text, editType) {
+    requestAIEdit(index, text, editType, true);
+}
+function requestAIEdit(index, text, editType, isRetry=false) {
+    const box = document.getElementById('ai-edit-box-' + index);
+    box.innerHTML = `<em class="ai-loading">AI is generating a suggestion...</em>`;
+    box.style.display = 'block';
+    fetch('{{ url_for("ai_edit") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify({
+            text: text,
+            edit_type: editType,
+            retry: isRetry
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showAIEditBox(index, data.suggestion, text, editType);
+        } else {
+            box.innerHTML = `<span style="color:#dc3545; font-weight: 500;">${data.message || "AI could not generate a suggestion."}</span>`;
+        }
+    })
+    .catch(() => {
+        box.innerHTML = `<span style="color:#dc3545; font-weight: 500;">AI could not generate a suggestion.</span>`;
+    });
+}
+function aiOptionSelected(option, index) {
+    const textarea = document.getElementById('answer_' + index);
+    const text = textarea.value;
+    requestAIEdit(index, text, option);
+}
+</script>
+{% endblock %}

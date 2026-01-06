@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="dashboard">
+    <h2>Searches by {{ user.name }} ({{ user.email }})</h2>
+    <div class="card">
+        <table style="width:100%; border-collapse: collapse; margin-top: 20px;">
+            <tr style="background: #f5f5f5;">
+                <th>Date</th>
+                <th>Country</th>
+                <th>Program Type</th>
+                <th>Program Name</th>
+                <th>Results</th>
+                <th>Payment</th>
+                <th>View</th>
+                <th>Delete</th>
+            </tr>
+            {% for search in searches %}
+            <tr style="background: {{ loop.index0 % 2 == 0 and '#fafafa' or '#fff' }}; text-align:center;">
+                <td>{{ search.id }}</td>
+                <td>{{ search.country|upper }}</td>
+                <td>{{ search.program_type }}</td>
+                <td>{{ search.program_name|title }}</td>
+                <td>
+                    {% if search.results_count is defined %}
+                        {{ search.results_count }}
+                    {% elif search.search_results %}
+                        {{ search.search_results.split('\n')|length }}
+                    {% else %}
+                        0
+                    {% endif %}
+                </td>
+                <td>
+                  {% if payment_status[search.id] %}
+                    <span style="color: #27ae60; font-weight: bold;">Paid</span>
+                  {% else %}
+                    <span style="color: #c0392b; font-weight: bold;">Unpaid</span>
+                  {% endif %}
+                </td>
+                <td>
+                    <a href="{{ url_for('admin_view_search', search_id=search.id) }}" class="button" style="background:#1976d2;">View</a>
+                </td>
+                <td>
+                    <form method="POST" action="{{ url_for('admin_delete_search', search_id=search.id) }}" style="display:inline;">
+                        <button type="submit" style="background:#c62828;">Delete</button>
+                    </form>
+                </td>                                              
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+    <a href="{{ url_for('admin_dashboard') }}" class="button" style="margin-top:20px;">Back to Admin Dashboard</a>
+</div>
+{% endblock %}

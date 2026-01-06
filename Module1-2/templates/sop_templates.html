@@ -1,0 +1,514 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+@import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css');
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  font-family: 'Inter', sans-serif;
+  min-height: 100vh;
+  margin: 0;
+  position: relative;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: 
+    radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 40% 40%, rgba(120, 119, 198, 0.2) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.sop-templates-container {
+  margin: 40px 0 0 0;
+  position: relative;
+}
+
+.page-header {
+  text-align: center;
+  margin-bottom: 3rem;
+  position: relative;
+}
+
+.page-title {
+  font-size: 3rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, #ffffff 0%, #f8f9ff 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 0.5rem;
+  text-shadow: 0 4px 20px rgba(0,0,0,0.1);
+}
+
+.page-subtitle {
+  font-size: 1.2rem;
+  color: rgba(255, 255, 255, 0.8);
+  font-weight: 400;
+  margin: 0;
+}
+
+.sop-templates-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 2rem;
+  margin-bottom: 3rem;
+}
+
+.sop-template-card {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 24px;
+  padding: 32px 28px;
+  cursor: pointer;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  position: relative;
+  overflow: hidden;
+  box-shadow: 
+    0 10px 40px rgba(0, 0, 0, 0.1),
+    0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.sop-template-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #667eea, #764ba2, #f093fb, #f5576c);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s ease;
+}
+
+.sop-template-card:hover::before {
+  transform: scaleX(1);
+}
+
+.sop-template-card:hover, .sop-template-card.active {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: 
+    0 20px 60px rgba(0, 0, 0, 0.15),
+    0 8px 32px rgba(102, 126, 234, 0.2);
+  background: rgba(255, 255, 255, 1);
+}
+
+.sop-template-card.active::before {
+  transform: scaleX(1);
+}
+
+.sop-template-icon {
+  width: 60px;
+  height: 60px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+  position: relative;
+  box-shadow: 0 8px 24px rgba(102, 126, 234, 0.3);
+}
+
+.sop-template-icon i {
+  font-size: 24px;
+  color: white;
+}
+
+.sop-template-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+  color: #1a202c;
+  line-height: 1.3;
+}
+
+.sop-template-desc {
+  font-size: 1rem;
+  color: #64748b;
+  margin-bottom: 0;
+  line-height: 1.5;
+}
+
+.sop-template-content {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 24px;
+  margin: 32px 0;
+  padding: 40px;
+  box-shadow: 
+    0 20px 60px rgba(0, 0, 0, 0.1),
+    0 8px 32px rgba(0, 0, 0, 0.05);
+  display: none;
+  position: relative;
+  overflow: hidden;
+}
+
+.sop-template-content::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #667eea, #764ba2);
+}
+
+.sop-template-content.active {
+  display: block;
+  animation: slideInUp 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.sop-template-content pre {
+  background: none;
+  border: none;
+  font-family: 'Inter', sans-serif;
+  font-size: 1.05rem;
+  color: #2d3748;
+  margin: 0;
+  padding: 0;
+  white-space: pre-wrap;
+  line-height: 1.7;
+  letter-spacing: 0.01em;
+}
+
+.copy-btn {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+  border: none;
+  padding: 14px 32px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  margin-top: 24px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.3);
+}
+
+.copy-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+  transition: left 0.5s;
+}
+
+.copy-btn:hover::before {
+  left: 100%;
+}
+
+.copy-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
+}
+
+.copy-btn:active {
+  transform: translateY(0);
+}
+
+.copy-feedback {
+  color: #10b981;
+  font-weight: 600;
+  font-size: 1rem;
+  margin-left: 20px;
+  display: none;
+  animation: bounceIn 0.6s ease;
+}
+
+.sop-samples-section {
+  margin: 48px 0 0 0;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 24px;
+  padding: 40px;
+  box-shadow: 
+    0 20px 60px rgba(0, 0, 0, 0.1),
+    0 8px 32px rgba(0, 0, 0, 0.05);
+  position: relative;
+  overflow: hidden;
+}
+
+.sop-samples-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #10b981, #059669);
+}
+
+.sop-samples-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin-bottom: 24px;
+  color: #1a202c;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sop-samples-title::before {
+  content: '\f15c';
+  font-family: 'Font Awesome 6 Free';
+  font-weight: 900;
+  color: #10b981;
+  font-size: 1.2rem;
+}
+
+.sop-samples-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.sop-samples-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 0;
+  border-bottom: 1px solid rgba(226, 232, 240, 0.6);
+  transition: all 0.3s ease;
+}
+
+.sop-samples-list li:last-child {
+  border-bottom: none;
+}
+
+.sop-samples-list li:hover {
+  background: rgba(102, 126, 234, 0.05);
+  margin: 0 -20px;
+  padding: 16px 20px;
+  border-radius: 12px;
+}
+
+.sop-sample-name {
+  font-weight: 500;
+  color: #2d3748;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sop-sample-name::before {
+  content: '\f1c2';
+  font-family: 'Font Awesome 6 Free';
+  font-weight: 900;
+  color: #667eea;
+  font-size: 1.1rem;
+}
+
+.sop-sample-link {
+  color: #667eea;
+  text-decoration: none;
+  font-weight: 600;
+  border: 2px solid #667eea;
+  border-radius: 10px;
+  padding: 8px 20px;
+  background: rgba(102, 126, 234, 0.1);
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sop-sample-link::after {
+  content: '\f019';
+  font-family: 'Font Awesome 6 Free';
+  font-weight: 900;
+  font-size: 0.9rem;
+}
+
+.sop-sample-link:hover {
+  background: #667eea;
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.3);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .sop-templates-grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  
+  .page-title {
+    font-size: 2.2rem;
+  }
+  
+  .sop-template-content {
+    padding: 24px;
+  }
+  
+  .sop-samples-section {
+    padding: 24px;
+  }
+  
+  .sop-samples-list li {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+}
+
+/* Animations */
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bounceIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+  70% {
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Template Icons - Different icons for each template */
+.sop-template-card[data-template-id="1"] .sop-template-icon i::before {
+  content: '\f19d'; /* graduation cap */
+}
+
+.sop-template-card[data-template-id="2"] .sop-template-icon i::before {
+  content: '\f0b1'; /* briefcase */
+}
+
+.sop-template-card[data-template-id="3"] .sop-template-icon i::before {
+  content: '\f492'; /* microscope */
+}
+
+.sop-template-card[data-template-id="4"] .sop-template-icon i::before {
+  content: '\f0e7'; /* lightbulb */
+}
+
+.sop-template-card[data-template-id="5"] .sop-template-icon i::before {
+  content: '\f19c'; /* university */
+}
+
+.sop-template-card[data-template-id="6"] .sop-template-icon i::before {
+  content: '\f0c0'; /* users/group */
+}
+</style>
+
+<div class="container sop-templates-container">
+  <div class="page-header">
+    <h2 class="page-title">SOP Templates</h2>
+    <p class="page-subtitle">Professional templates to craft your perfect Statement of Purpose</p>
+  </div>
+  
+  <div class="sop-templates-grid">
+    {% for template in sop_templates %}
+    <div class="sop-template-card" data-template-id="{{ template.id }}" onclick="showTemplateContent({{ template.id }})">
+      <div class="sop-template-icon">
+        <i class="fas"></i>
+      </div>
+      <div class="sop-template-title">{{ template.title }}</div>
+      <div class="sop-template-desc">{{ template.description }}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% for template in sop_templates %}
+  <div id="templateContent{{ template.id }}" class="sop-template-content">
+    <pre id="templateText{{ template.id }}">{{ template.content }}</pre>
+    <button class="copy-btn" onclick="copyToClipboard('templateText{{ template.id }}', this)">
+      Copy to Clipboard
+    </button>
+    <span class="copy-feedback">Copied!</span>
+  </div>
+  {% endfor %}
+
+  <!-- Sample SOP Section -->
+  <div class="sop-samples-section">
+    <div class="sop-samples-title">Sample SOP Documents</div>
+    <ul class="sop-samples-list">
+      {% for sample in sop_samples %}
+      <li>
+        <span class="sop-sample-name">{{ sample.name }}</span>
+        <a href="{{ url_for('static', filename='samples_sop/' ~ sample.filename) }}" class="sop-sample-link" download>Download</a>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+
+<script>
+function showTemplateContent(id) {
+  // Hide all content sections
+  document.querySelectorAll('.sop-template-content').forEach(function(el) {
+    el.classList.remove('active');
+  });
+  // Remove active class from all cards
+  document.querySelectorAll('.sop-template-card').forEach(function(el) {
+    el.classList.remove('active');
+  });
+  // Show the selected content and highlight the card
+  document.getElementById('templateContent' + id).classList.add('active');
+  document.querySelector('.sop-template-card[data-template-id="' + id + '"]').classList.add('active');
+  // Scroll to the content for better UX
+  setTimeout(function() {
+    document.getElementById('templateContent' + id).scrollIntoView({behavior: 'smooth', block: 'start'});
+  }, 100);
+}
+
+function copyToClipboard(elementId, btn) {
+    var text = document.getElementById(elementId).innerText;
+    navigator.clipboard.writeText(text).then(function() {
+        // Show feedback
+        var feedback = btn.nextElementSibling;
+        feedback.style.display = 'inline';
+        setTimeout(function() {
+            feedback.style.display = 'none';
+        }, 1800);
+    }, function(err) {
+        alert('Failed to copy: ' + err);
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 style="margin-top: 2rem; font-weight: 700;">Edit Resume Template</h2>
+<form method="post" onsubmit="return saveTemplate(event)" style="max-width:900px;margin:auto;">
+    <label style="font-weight:600;font-size:1.12em;">Template Name:</label>
+    <input type="text" name="name" id="template-name" required value="{{ template.name }}" style="width:100%;margin-bottom:1.3em;padding:0.8em 1em;border-radius:12px;border:none;background:#f5f4fa;font-size:1.1em;"><br>
+    <label style="font-weight:600;font-size:1.12em;">Description:</label>
+    <input type="text" name="description" id="template-desc" value="{{ template.description }}" style="width:100%;margin-bottom:1.3em;padding:0.8em 1em;border-radius:12px;border:none;background:#f5f4fa;font-size:1.1em;"><br>
+    <ul id="section-list" style="list-style: disc; margin-bottom:1.5em;"></ul>
+    <select id="section-select" style="width:100%;padding:0.8em 1em;border-radius:12px;border:none;background:#fff;font-size:1.05em;margin-bottom:2em;">
+        <option value="">Add Section...</option>
+        <option value="header">Header</option>
+        <option value="summary">Summary</option>
+        <option value="education">Education</option>
+        <option value="experience">Experience</option>
+        <option value="internship">Internship</option>
+        <option value="microdegrees">Micro-Degrees</option>
+        <option value="skills">Skills Acquired</option>
+    </select>
+    <button type="submit" style="background:#22c55e;color:#fff;padding:0.85em 2.1em;border:none;border-radius:10px;font-size:1.06em;font-weight:600;box-shadow:0 2px 8px rgba(34,197,94,0.11);margin-top:1em;">Save Changes</button>
+    <input type="hidden" name="template_json" id="template-json">
+</form>
+<script>
+const sectionFields = {
+  header: [
+    {name: "name", label: "Full Name", required: true},
+    {name: "email", label: "Email", required: true},
+    {name: "linkedin", label: "LinkedIn", required: true},
+    {name: "github", label: "GitHub", required: true},
+    {name: "portfolio", label: "Portfolio", required: false},
+    {name: "phone", label: "Phone", required: true}
+  ],
+  summary: [
+    {name: "summary", label: "Summary", required: true, multiline: true}
+  ],
+  education: [
+    {name: "school", label: "University/School", required: true},
+    {name: "degree", label: "Degree/Standard", required: true},
+    {name: "start", label: "Start Date", required: true, type: "date"},
+    {name: "end", label: "End Date", required: true, type: "date"},
+    {name: "current", label: "Currently Pursuing", type: "checkbox"}
+  ],
+  experience: [
+    {name: "role", label: "Role/Title", required: true},
+    {name: "company", label: "Organization", required: true},
+    {name: "start", label: "Start Date", required: true, type: "date"},
+    {name: "end", label: "End Date", required: true, type: "date"},
+    {name: "current", label: "Currently Pursuing", type: "checkbox"},
+    {name: "description", label: "Description", required: true, multiline: true}
+  ],
+  internship: [
+    {name: "role", label: "Role/Title", required: true},
+    {name: "company", label: "Organization", required: true},
+    {name: "start", label: "Start Date", required: true, type: "date"},
+    {name: "end", label: "End Date", required: true, type: "date"},
+    {name: "current", label: "Currently Pursuing", type: "checkbox"},
+    {name: "description", label: "Description", required: true, multiline: true}
+  ],
+  microdegrees: [
+    {name: "title", label: "Title/Name", required: true},
+    {name: "organization", label: "Organization", required: true},
+    {name: "start", label: "Start Date", required: true, type: "date"},
+    {name: "end", label: "End Date", required: true, type: "date"},
+    {name: "current", label: "Currently Pursuing", type: "checkbox"},
+    {name: "description", label: "Description", required: true, multiline: true}
+  ],
+  skills: [
+    {name: "skill", label: "Skill", required: true}
+  ]
+};
+
+let sections = [];
+sections = {{ template.template_json.sections | tojson }};
+
+function renderSections() {
+  const list = document.getElementById('section-list');
+  list.innerHTML = '';
+  sections.forEach((sec, idx) => {
+    const li = document.createElement('li');
+    li.style.marginBottom = '0.7em';
+    li.style.display = 'flex';
+    li.style.alignItems = 'center';
+    li.innerHTML = `<span style="font-weight:600;font-size:1.07em;">${sec.type.charAt(0).toUpperCase() + sec.type.slice(1)}</span>`;
+    const controls = document.createElement('span');
+    controls.style.display = 'inline-flex';
+    controls.style.gap = '0.5em';
+    controls.style.marginLeft = '1.1em';
+    controls.innerHTML = `
+      <button type="button" onclick="moveSection(${idx},-1)" style="background:#22c55e;color:#fff;border:none;padding:0.5em 1em;border-radius:8px;font-weight:600;">↑</button>
+      <button type="button" onclick="moveSection(${idx},1)" style="background:#22c55e;color:#fff;border:none;padding:0.5em 1em;border-radius:8px;font-weight:600;">↓</button>
+      <button type="button" onclick="removeSection(${idx})" style="background:#22c55e;color:#fff;border:none;padding:0.5em 1.2em;border-radius:8px;font-weight:600;">Delete</button>
+    `;
+    li.appendChild(controls);
+    list.appendChild(li);
+  });
+}
+window.moveSection = function(idx, dir) {
+  if (idx+dir < 0 || idx+dir >= sections.length) return;
+  [sections[idx], sections[idx+dir]] = [sections[idx+dir], sections[idx]];
+  renderSections();
+}
+window.removeSection = function(idx) {
+  sections.splice(idx,1);
+  renderSections();
+}
+document.getElementById('section-select').onchange = function() {
+  const val = this.value;
+  if (val) {
+    let multi = ['education','experience','internship','microdegrees','skills'].includes(val);
+    sections.push({type: val, multi: multi, fields: sectionFields[val]});
+    renderSections();
+    this.value = '';
+  }
+};
+function saveTemplate(event) {
+  event.preventDefault();
+  document.getElementById('template-json').value = JSON.stringify({sections});
+  event.target.submit();
+}
+renderSections();
+</script>
+{% endblock %}

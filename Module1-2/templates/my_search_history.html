@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="dashboard">
+    <h2>Your Search History</h2>
+    <div class="card">
+        {% if searches %}
+        <table style="width:100%; border-collapse: collapse; margin-top: 20px;">
+            <tr style="background: #f5f5f5;">
+                <th>Date</th>
+                <th>Country</th>
+                <th>Program Type</th>
+                <th>Program Name</th>
+                <th>Results</th>
+                <th>View</th>
+            </tr>
+            {% for search in searches %}
+            <tr style="background: {{ loop.index0 % 2 == 0 and '#fafafa' or '#fff' }}; text-align:center;">
+                <td>
+                  {% if search.search_date %}
+                    {{ search.search_date.strftime('%Y-%m-%d %H:%M') }}
+                  {% else %}
+                    N/A
+                  {% endif %}
+                </td>
+                <td>{{ search.country|upper }}</td>
+                <td>{{ search.program_type }}</td>
+                <td>{{ search.program_name|title }}</td>
+                <td>
+                    {% if search.results_count is defined %}
+                        {{ search.results_count }}
+                    {% elif search.search_results %}
+                        {{ search.search_results.split('\n')|length }}
+                    {% else %}
+                        0
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{{ url_for('my_search_detail', search_id=search.id) }}" class="button" style="background:#1976d2;">View</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% else %}
+            <p>No searches yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

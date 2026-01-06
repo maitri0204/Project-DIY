@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="dashboard">
+    <h2>Welcome, {{ role|capitalize }}!</h2>
+    <div class="card">
+        <h3>Search Universities</h3>
+        <a href="{{ url_for('search') }}" class="button">Start Search</a>
+        <a href="{{ url_for('my_search_history') }}" class="button" style="margin-left:10px;">My Search History</a>
+    </div>
+</div>
+{% endblock %}

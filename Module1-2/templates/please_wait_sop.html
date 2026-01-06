@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-5 text-center">
+    <div class="spinner-border text-primary mb-4" style="width: 3rem; height: 3rem;" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+    <h3 class="mb-3">Payment Successful!</h3>
+    <p class="lead">Please wait a moment while we generate your receipt and send confirmation.<br>
+    <strong>Do not close this window.</strong></p>
+</div>
+<script>
+    setTimeout(function() {
+        window.location.href = "{{ url_for('sop_payment_process') }}";
+    }, 3500);
+</script>
+{% endblock %}

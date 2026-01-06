@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="dashboard">
+    <div class="card">
+        <h2>User SOP Status</h2>
+        <table style="width:100%; border-collapse: collapse; margin-top: 20px; text-align: center;">
+            <thead>
+                <tr style="background: #f5f5f5;">
+                    <th>User</th>
+                    <th>Email</th>
+                    <th>SOP Questionnaire</th>
+                    <th>Status</th>
+                    <th>Payment</th>
+                    <th>Delete</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for entry in status %}
+                    {% if entry.is_filled %}
+                    <tr style="background: {{ loop.index0 % 2 == 0 and '#fafafa' or '#fff' }}; text-align:center;">
+                        <td>{{ entry.user.name }}</td>
+                        <td>{{ entry.user.email }}</td>
+                        <td>{{ entry.questionnaire.title }}</td>
+                        <td>
+                            {% if entry.is_locked %}
+                                <span style="color:green;">Locked (Submitted)</span>
+                            {% else %}
+                                <span style="color:orange;">In Progress</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if entry.payment_completed %}
+                                <span style="color:green;">Completed</span>
+                            {% else %}
+                                <span style="color:red;">Pending</span>
+                            {% endif %}
+                        </td>                        
+                        <td>
+                            <form method="POST" action="{{ url_for('admin_delete_user_sop_response', response_id=entry.response_id) }}" style="display:inline;">
+                                <button type="submit" onclick="return confirm('Delete this SOP response?');" style="color:white; background:#c62828; border:none; padding:5px 10px; border-radius:4px;">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endif %}
+                {% endfor %}
+            </tbody>               
+        </table>
+    </div>
+    <a href="{{ url_for('admin_dashboard') }}" class="button" style="margin-top:20px;">Back to Admin Dashboard</a>
+</div>
+{% endblock %}

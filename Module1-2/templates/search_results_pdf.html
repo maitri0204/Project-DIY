@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>University Search Results PDF</title>
+    <style>
+        header {
+            position: running(pageHeader);
+            height: 3.5cm; /* Match the logo height + some padding */
+            width: 100%;
+            text-align: center;
+        }
+        header img {
+            height: 2.5cm;
+            max-width: 250px;
+            display: block;
+            margin: 10px auto 0 auto; /* 10px space above, 0 below */
+        }
+        .header-spacer {
+            height: 1cm; /* extra space below logo */
+        }
+        @page {
+            size: A4;
+            margin: 3.7cm 18mm 18mm 8mm; /* top, right, bottom, left (even left/right) */
+            @top-center {
+                content: element(pageHeader);
+            }
+        }
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: white;
+        }
+        .logo-container {
+            text-align: center;
+            margin-bottom: 12px;
+        }
+        .logo-img {
+            max-width: 250px;
+            height: auto;
+            display: inline-block;
+        }
+        .table-container {
+            width: 100%;
+            margin: 0 auto;
+        }
+        .meta-box {
+            margin-bottom: 18px;
+            padding: 12px 18px;
+            background: #f8f8fc;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+            font-size: 16px;
+            /* width: 100%;
+            box-sizing: border-box; */
+        }
+        .meta-label {
+            color: #1976d2;
+            font-weight: bold;
+        }
+        h2 {
+            color: #1976d2;
+            margin-bottom: 10px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+        tr {
+            page-break-inside: avoid;
+            break-inside: avoid-page;
+        }
+        th, td {
+            border: 1px solid #bbb;
+            padding: 10px 6px;
+            text-align: left;
+            vertical-align: top;
+            font-size: 13px;
+            word-break: break-word;
+        }
+        th {
+            background: #f5f5f5;
+            font-size: 14px;
+        }
+        tr:nth-child(even) {
+            background: #fafafa;
+        }
+        .col-uni { width: 15%; }
+        .col-pname {
+            width: 15%;
+            word-break: break-word;
+            font-size: 13px;
+            padding: 10px 6px;
+            text-align: left;
+            vertical-align: top;
+        }
+        .col-dur { width: 8%; }
+        .col-tuition { width: 13%; }
+        .col-app { width: 12%; }
+        .col-elig { width: 15%; }
+        .col-link { width: 15%; }
+
+        .url-cell {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 12px;
+            color: #1976d2;
+            word-break: break-all;
+            white-space: pre-line;
+        }
+        .elig-cell {
+            font-size: 12px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<header>
+    <img src="{{ logo_url }}" alt="Logo">
+    <div class="header-spacer"></div>
+</header>
+<body>
+    <div class="table-container">
+        <h2>University Search Results</h2>
+        <div class="meta-box">
+            <span class="meta-label">Country:</span> {{ country|upper }}<br>
+            <span class="meta-label">Program Type:</span> {{ program_type }}<br>
+            <span class="meta-label">Program Name:</span> {{ program_name|title }}
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th class="col-uni">University Name</th>
+                    <th class="col-pname">Program Name</th>
+                    <th class="col-dur">Duration</th>
+                    <th class="col-tuition">Tuition Fees</th>
+                    <th class="col-app">Application<br>Fees</th>
+                    <th class="col-elig">Eligibility</th>
+                    <th class="col-link">Link</th>
+                </tr>
+            </thead>        
+            <tbody>
+            {% for uni in universities %}
+                <tr>
+                    <td class="col-uni">{{ uni.university_name }}</td>
+                    <td class="col-pname">{{ uni.program_name }}</td>
+                    <td class="col-dur">{{ uni.duration }}</td>
+                    <td class="col-tuition">{{ uni.tuition_fees }}</td>
+                    <td class="col-app">{{ uni.application_fees }}</td>
+                    <td class="col-elig elig-cell">
+                        IELTS: {{ uni.eligibility.ielts_score }}<br>
+                        TOEFL: {{ uni.eligibility.toefl_score }}<br>
+                        SAT: {{ uni.eligibility.sat_score }}<br>
+                        GRE: {{ uni.eligibility.gre_score }}<br>
+                        CGPA: {{ uni.eligibility.cgpa }}
+                    </td>
+                    <td class="col-link url-cell">
+                        {% if uni.curriculum_link %}
+                            {{ uni.curriculum_link }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

@@ -1,0 +1,293 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+@import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css');
+
+body {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  font-family: 'Inter', sans-serif;
+  min-height: 100vh;
+  margin: 0;
+  position: relative;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: 
+    radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 40% 40%, rgba(120, 119, 198, 0.2) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.resume-template-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.resume-template-header {
+  text-align: center;
+  margin: 40px 0 3rem 0;
+  position: relative;
+}
+
+.resume-template-title {
+  font-size: 3rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, #ffffff 0%, #f8f9ff 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 0.5rem;
+  text-shadow: 0 4px 20px rgba(0,0,0,0.1);
+}
+
+.resume-template-subtitle {
+  font-size: 1.2rem;
+  color: rgba(255, 255, 255, 0.8);
+  font-weight: 400;
+  margin: 0 0 2rem 0;
+}
+
+/* Grid Layout */
+.resume-template-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 2rem;
+  margin-top: 32px;
+  margin-bottom: 32px;
+}
+
+/* Resume Card */
+.resume-template-card {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 24px;
+  padding: 28px 24px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 280px;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 
+    0 10px 40px rgba(0, 0, 0, 0.1),
+    0 2px 8px rgba(0, 0, 0, 0.05);
+  animation: slideInUp 0.6s ease-out;
+}
+.resume-template-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #667eea, #764ba2, #f093fb, #f5576c);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s ease;
+}
+.resume-template-card:hover::before {
+  transform: scaleX(1);
+}
+.resume-template-card:hover,
+.resume-template-card:focus {
+  transform: translateY(-12px) scale(1.03);
+  box-shadow: 
+    0 25px 70px rgba(0, 0, 0, 0.15),
+    0 10px 40px rgba(102, 126, 234, 0.2);
+  background: rgba(255, 255, 255, 1);
+  z-index: 2;
+}
+
+/* Thumbnail */
+.resume-template-thumbnail {
+  width: 100%;
+  height: 120px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 16px;
+  margin-bottom: 24px;
+  box-shadow: 0 8px 24px rgba(102, 126, 234, 0.3);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.resume-template-thumbnail::before {
+  content: '\f15c'; /* Font Awesome file-lines icon */
+  font-family: 'Font Awesome 6 Free';
+  font-weight: 900;
+  font-size: 2.5rem;
+  color: rgba(255, 255, 255, 0.9);
+}
+.resume-template-thumbnail::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: 
+    radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.2) 0%, transparent 50%),
+    radial-gradient(circle at 70% 70%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+}
+
+/* Title */
+.resume-template-name {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #1a202c;
+  margin-bottom: 24px;
+  text-align: center;
+  min-height: 60px;
+  width: 100%;
+  word-break: break-word;
+  line-height: 1.4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.resume-template-desc {
+  font-size: 1rem;
+  color: #444;
+  margin-bottom: 18px;
+  min-height: 36px;
+  text-align: center;
+}
+
+/* Actions */
+.resume-template-actions {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Button */
+.resume-template-btn {
+  padding: 12px 20px;
+  border-radius: 12px;
+  border: none;
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+.resume-template-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+  transition: left 0.5s;
+}
+.resume-template-btn:hover::before {
+  left: 100%;
+}
+.resume-template-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(25, 118, 210, 0.4);
+}
+
+/* Responsive Design */
+@media (max-width: 1200px) {
+  .resume-template-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .resume-template-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+  }
+  .resume-template-title {
+    font-size: 2.5rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .resume-template-grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  .resume-template-title {
+    font-size: 2rem;
+  }
+  .resume-template-actions {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .resume-template-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* Animation for card entrance */
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.resume-template-card:nth-child(1) { animation-delay: 0.1s; }
+.resume-template-card:nth-child(2) { animation-delay: 0.2s; }
+.resume-template-card:nth-child(3) { animation-delay: 0.3s; }
+.resume-template-card:nth-child(4) { animation-delay: 0.4s; }
+.resume-template-card:nth-child(5) { animation-delay: 0.5s; }
+.resume-template-card:nth-child(6) { animation-delay: 0.6s; }
+.resume-template-card:nth-child(7) { animation-delay: 0.7s; }
+.resume-template-card:nth-child(8) { animation-delay: 0.8s; }
+</style>
+
+<div class="resume-template-container">
+  <div class="resume-template-header">
+    <h2 class="resume-template-title">Resume Templates</h2>
+    <p class="resume-template-subtitle">Choose a template to start building your perfect resume</p>
+  </div>
+
+  <div class="resume-template-grid">
+    {% for t in templates %}
+    <div class="resume-template-card">
+      <div class="resume-template-thumbnail"></div>
+      <div class="resume-template-name">{{ t.name }}</div>
+      <div class="resume-template-desc">{{ t.description }}</div>
+      <div class="resume-template-actions">
+        <a href="{{ url_for('resume_editor', template_id=t.id) }}" class="resume-template-btn">Use This Template</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

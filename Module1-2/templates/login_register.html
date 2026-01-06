@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+.auth-landing {
+    display: flex;
+    min-height: 90vh;
+    background: #f3f6fa;
+}
+.auth-landing .left {
+    flex: 1.2;
+    background: url('{{ url_for('static', filename='image.png') }}') center/cover no-repeat;
+    /* Use your image path here */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 350px;
+    min-height: 450px;
+    position: relative;
+}
+.auth-landing .right {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    min-width: 350px;
+    min-height: 450px;
+}
+.form-panel {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+    padding: 36px 32px 24px 32px;
+    width: 100%;
+    max-width: 370px;
+    min-width: 300px;
+    margin: 0 auto;
+    animation: fadeIn 0.5s;
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(30px);}
+    to { opacity: 1; transform: translateY(0);}
+}
+.form-panel h2 {
+    text-align: center;
+    font-size: 2em;
+    margin-bottom: 24px;
+    font-weight: 700;
+    color: #1976d2;
+}
+.form-panel input, .form-panel button {
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 14px;
+}
+.form-panel input {
+    padding: 12px;
+    border-radius: 8px;
+    border: 1.5px solid #e0e0e0;
+    font-size: 1em;
+    margin-bottom: 18px;
+}
+.form-panel input:focus {
+    border-color: #1976d2;
+    outline: none;
+}
+.form-panel button {
+    padding: 12px 0;
+    font-size: 1.1em;
+    border-radius: 8px;
+    border: none;
+    background: linear-gradient(135deg, #1976d2, #764ba2);
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+    margin-bottom: 10px;
+}
+.form-panel .toggle-link {
+    display: block;
+    text-align: center;
+    margin-top: 10px;
+    color: #1976d2;
+    cursor: pointer;
+    font-weight: 500;
+    text-decoration: underline;
+}
+.form-panel .error-message {
+    color: #c62828;
+    margin-bottom: 12px;
+    text-align: center;
+}
+.form-panel .success-message {
+    color: #27ae60;
+    margin-bottom: 12px;
+    text-align: center;
+}
+@media (max-width: 900px) {
+    .auth-landing { flex-direction: column; }
+    .auth-landing .left, .auth-landing .right { min-width: 100%; }
+    .auth-landing .left { min-height: 220px; }
+}
+</style>
+
+<div class="auth-landing">
+    <div class="left">
+        <!-- The image and overlay text are part of the background image.
+             You can add overlay text here if needed. -->
+    </div>
+    <div class="right">
+        <!-- Login Form -->
+        <div id="loginForm" class="form-panel" style="display: block;">
+            <h2>Login</h2>
+            {% if error %}
+              <div class="error-message">{{ error }}</div>
+            {% endif %}
+            <form method="POST" action="{{ url_for('login') }}">
+                <input type="email" name="email" placeholder="Email" required>
+                <div style="position:relative;">
+                    <input type="password" name="password" id="login-password" placeholder="Password" required>
+                    <span class="toggle-password" onclick="togglePassword('login-password', this)" style="position:absolute; right:12px; top:50%; transform:translateY(-50%); cursor:pointer;">👁️</span>
+                </div>                
+                <p style="text-align:left;"><a href="{{ url_for('forgot_password') }}">Forgot Password?</a></p>
+                <button type="submit">Login</button>
+            </form>
+            <span class="toggle-link" onclick="showRegister()">New user? Register here</span>
+        </div>
+        <!-- Register Form -->
+        <div id="registerForm" class="form-panel" style="display: none;">
+            <h2>Student Registration</h2>
+            {% if errors %}
+              <ul class="error-message">
+                {% for error in errors %}
+                  <li>{{ error }}</li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+            <form method="POST" id="registerFormElem" action="{{ url_for('register') }}">
+                <input type="text" name="name" placeholder="Full Name" required value="{{ form_data.name or '' }}">
+                <div style="display: flex; gap: 10px;">
+                    <input type="email" name="email" id="reg_email" placeholder="Email" required style="flex:2;">
+                    <button type="button" id="sendOtpBtn" style="flex:1;">Send OTP</button>
+                </div>
+                <div id="otpSection" style="display: none; margin-top: 10px;">
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" name="otp" id="otp" placeholder="Enter OTP" required style="flex:2;">
+                        <button type="button" id="verifyOtpBtn" style="flex:1;">Verify OTP</button>
+                    </div>
+                </div>
+                <div id="otpMessage" class="success-message"></div>
+                <input type="tel" name="mobile" placeholder="Mobile Number" required value="{{ form_data.mobile or '' }}">
+                <input type="text" name="city" placeholder="City" required value="{{ form_data.city or '' }}">
+                <input type="text" name="institute" placeholder="School/Institute" required value="{{ form_data.institute or '' }}">
+                <div style="position:relative;">
+                    <input type="password" name="password" id="register-password" placeholder="Password" required>
+                    <span class="toggle-password" onclick="togglePassword('register-password', this)" style="position:absolute; right:12px; top:50%; transform:translateY(-50%); cursor:pointer;">👁️</span>
+                </div>                
+                <button type="submit" id="registerBtn" disabled>Register</button>
+                <a href="#" id="resetBtnLink" style="font-size: 1em; color: #1976d2; text-decoration: underline; cursor: pointer; margin-left: 10px;">Reset Form</a>
+            </form>
+            <span class="toggle-link" onclick="showLogin()">Already have an account? Login here</span>
+        </div>
+    </div>
+</div>
+
+<script>
+function showRegister() {
+    document.getElementById('loginForm').style.display = 'none';
+    document.getElementById('registerForm').style.display = 'block';
+}
+function showLogin() {
+    document.getElementById('registerForm').style.display = 'none';
+    document.getElementById('loginForm').style.display = 'block';
+}
+
+// OTP logic (integrated as before)
+let emailVerified = false;
+document.getElementById('sendOtpBtn').onclick = function() {
+    const email = document.getElementById('reg_email').value;
+    if (!email) {
+        alert('Please enter your email first.');
+        return;
+    }
+    fetch('/send-otp', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: 'email=' + encodeURIComponent(email)
+    })
+    .then(response => response.json())
+    .then(data => {
+        let msg = document.getElementById('otpMessage');
+        if (data.success) {
+            msg.style.color = 'green';
+            document.getElementById('otpSection').style.display = 'block';
+        } else {
+            msg.style.color = 'red';
+        }
+        msg.innerText = data.message;
+    });
+};
+document.getElementById('verifyOtpBtn').onclick = function() {
+    const email = document.getElementById('reg_email').value;
+    const otp = document.getElementById('otp').value;
+    if (!otp) {
+        alert('Please enter the OTP sent to your email.');
+        return;
+    }
+    fetch('/verify-otp', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: 'email=' + encodeURIComponent(email) + '&otp=' + encodeURIComponent(otp)
+    })
+    .then(response => response.json())
+    .then(data => {
+        let msg = document.getElementById('otpMessage');
+        if (data.success) {
+            msg.style.color = 'green';
+            msg.innerText = 'OTP verified! You may now register.';
+            document.getElementById('reg_email').setAttribute('readonly', true);
+            document.getElementById('sendOtpBtn').disabled = true;
+            document.getElementById('otp').setAttribute('readonly', true);
+            document.getElementById('verifyOtpBtn').disabled = true;
+            document.getElementById('registerBtn').disabled = false;
+            emailVerified = true;
+        } else {
+            msg.style.color = 'red';
+            msg.innerText = data.message;
+            emailVerified = false;
+        }
+    });
+};
+// Reset form link
+document.getElementById('resetBtnLink').onclick = function(e) {
+    e.preventDefault();
+    document.getElementById('registerFormElem').reset();
+    document.getElementById('reg_email').removeAttribute('readonly');
+    document.getElementById('sendOtpBtn').disabled = false;
+    document.getElementById('otp').removeAttribute('readonly');
+    document.getElementById('verifyOtpBtn').disabled = false;
+    document.getElementById('otpSection').style.display = 'none';
+    document.getElementById('otpMessage').innerText = '';
+    document.getElementById('registerBtn').disabled = true;
+    emailVerified = false;
+};
+document.getElementById('registerFormElem').onsubmit = function(e) {
+    if (!emailVerified) {
+        alert('Please verify your email with the OTP before registering.');
+        e.preventDefault();
+        return false;
+    }
+};
+window.onload = function() {
+    {% if show_register %}
+        showRegister();
+    {% else %}
+        showLogin();
+    {% endif %}
+};
+function togglePassword(inputId, icon) {
+    const input = document.getElementById(inputId);
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.textContent = '🙈';
+    } else {
+        input.type = 'password';
+        icon.textContent = '👁️';
+    }
+}
+</script>
+{% endblock %}
